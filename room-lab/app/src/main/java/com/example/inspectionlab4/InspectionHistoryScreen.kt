@@ -1,6 +1,7 @@
 package com.example.inspectionlab4
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -52,7 +53,16 @@ fun rememberRecordInspection(dao: InspectionRecordDao?): ((InspectionTask) -> Un
 fun InspectionHistoryScreen(dao: InspectionRecordDao, onBack: () -> Unit) {
     val records by remember(dao) { dao.observeAll() }.collectAsState(initial = null)
     val recordTask = rememberRecordInspection(dao)
-    val demoTask = InspectionTask("A203-DEMO", "投影仪", "A203 实验室", "待巡检")
+
+    var deviceName by rememberSaveable { mutableStateOf("示波器") }
+    var location by rememberSaveable { mutableStateOf("A305 实验室") }
+
+    val demoTask = InspectionTask(
+        "A203-DEMO",
+        deviceName,
+        location,
+        "待巡检"
+    )
 
     Surface(Modifier.fillMaxSize()) {
         Column(
@@ -61,8 +71,28 @@ fun InspectionHistoryScreen(dao: InspectionRecordDao, onBack: () -> Unit) {
         ) {
             TextButton(onClick = onBack) { Text("返回首页") }
             Text("本机巡检历史", style = MaterialTheme.typography.headlineMedium)
-            Text("离线演示任务 · ${demoTask.deviceName} · ${demoTask.location}")
-            Button(onClick = { recordTask?.invoke(demoTask) }, modifier = Modifier.testTag("recordDemo")) {
+
+            OutlinedTextField(
+                value = deviceName,
+                onValueChange = { deviceName = it },
+                label = { Text("仪器名称") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            OutlinedTextField(
+                value = location,
+                onValueChange = { location = it },
+                label = { Text("教室") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Button(
+                enabled = deviceName.isNotBlank() && location.isNotBlank(),
+                onClick = { recordTask?.invoke(demoTask) },
+                modifier = Modifier.testTag("recordDemo"),
+            ) {
                 Text("记录已巡检")
             }
 
@@ -72,13 +102,24 @@ fun InspectionHistoryScreen(dao: InspectionRecordDao, onBack: () -> Unit) {
                 current.isEmpty() -> Text("暂无巡检记录", Modifier.testTag("emptyHistory"))
                 else -> {
                     Text("共 ${current.size} 条记录", Modifier.testTag("historyCount"))
-                    LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyColumn(
+                        Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         items(current, key = { it.id }) { record ->
                             Card(Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(12.dp)) {
-                                    Text("#${record.id}  ${record.deviceName}", style = MaterialTheme.typography.titleMedium)
-                                    Text("${record.taskId} · ${record.location} · ${record.inspectorName}")
-                                    Text(DateFormat.getDateTimeInstance().format(Date(record.recordedAt)))
+                                    Text(
+                                        "#${record.id}  ${record.deviceName}",
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                    Text(
+                                        "${record.taskId} · ${record.location} · ${record.inspectorName}"
+                                    )
+                                    Text(
+                                        DateFormat.getDateTimeInstance()
+                                            .format(Date(record.recordedAt))
+                                    )
                                 }
                             }
                         }

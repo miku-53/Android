@@ -11,7 +11,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
 // 教师参考标识；学生须修改三个常量，验收码由教师当堂公布。
-private const val STUDENT_SUFFIX = "DEMO"
+private const val STUDENT_SUFFIX = "4020"
 private const val CHECK_CODE = "示例"
 
 @Composable
